@@ -217,6 +217,16 @@ export function CodeGraph({
         const n = { name: node.properties.name, id: node.id }
 
         let chartNode = graph.Elements.nodes.find(n => n.id == node.id)
+        
+        // Validate node exists before setting as selected
+        if (!chartNode) {
+            toast({
+                variant: "destructive",
+                title: "Node not available",
+                description: `Node ${node.id} is not currently loaded. Please try refreshing the graph.`,
+            })
+            return
+        }
 
         if (!chartNode?.visible) {
             if (!chartNode) {

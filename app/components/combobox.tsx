@@ -1,6 +1,6 @@
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/components/ui/use-toast";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 interface Props {
     options: string[]
@@ -15,7 +15,7 @@ export default function Combobox({ options, setOptions, selectedValue, onSelecte
     const [open, setOpen] = useState(false)
     const [lastOpened, setLastOpened] = useState<number>();
 
-    const fetchOptions = async () => {
+    const fetchOptions = useCallback(async () => {
         const result = await fetch(`/api/repo`, {
             method: 'GET',
         })
@@ -31,11 +31,11 @@ export default function Combobox({ options, setOptions, selectedValue, onSelecte
 
         const json = await result.json()
         setOptions(json.result)
-    }
+    }, [setOptions])
 
     useEffect(() => {
         fetchOptions()
-    }, [])
+    }, [setOptions])
 
     useEffect(() => {
         if (!open) return

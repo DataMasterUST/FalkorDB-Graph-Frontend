@@ -26,6 +26,17 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
         const json = await result.json()
 
+        // Ensure all requested node IDs are in the response
+        if (json.neighbors && json.neighbors.nodes) {
+            const returnedIds = new Set(json.neighbors.nodes.map((n: any) => n.id))
+            const missingIds = node_ids.filter(id => !returnedIds.has(id))
+            
+            if (missingIds.length > 0) {
+                console.warn(`Missing nodes in get_neighbors response: ${missingIds.join(', ')}`)
+                // Log but don't fail - frontend will handle gracefully
+            }
+        }
+
         return NextResponse.json({ result: json }, { status: 200 })
     } catch (err) {
         console.error(err)
